@@ -52,6 +52,18 @@ ls.add_snippets("tex", {
 		"\\subseteq $0"
 	),
 	ls.parser.parse_snippet(
+		{ trig = "sne ", name = "⊈", condition = in_math, priority = 10 },
+		"\\subsetneq $0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "ss ", name = "⊂", condition = in_math, priority = 10 },
+		"\\subset $0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "tri ", name = "◁", condition = in_math, priority = 10 },
+		"\\triangleleft $0"
+	),
+	ls.parser.parse_snippet(
 		{ trig = "in ", name = "∈", condition = in_math, priority = 10 },
 		"\\in $0"
 	),
