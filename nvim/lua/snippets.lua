@@ -17,7 +17,7 @@ ls.add_snippets("tex", {
 	),
 	ls.parser.parse_snippet(
 		{ trig = "dm", name = "Block Math", condition = in_text, priority = 11 },
-		"\\[\n\t${1:${TM_SELECTED_TEXT}}\n.\\]$0"
+		"\\[\n\t${1:${TM_SELECTED_TEXT}}\n\\]$0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "bold", name = "bold text", condition = in_text, priority = 10 },
@@ -64,6 +64,10 @@ ls.add_snippets("tex", {
 		"\\triangleleft $0"
 	),
 	ls.parser.parse_snippet(
+		{ trig = "triq ", name = "◁", condition = in_math, priority = 10 },
+		"\\trianglelefteq $0"
+	),
+	ls.parser.parse_snippet(
 		{ trig = "in ", name = "∈", condition = in_math, priority = 10 },
 		"\\in $0"
 	),
@@ -74,6 +78,22 @@ ls.add_snippets("tex", {
 	ls.parser.parse_snippet(
 		{ trig = "|=", name = "⊨", condition = in_math, priority = 10 },
 		"\\models$0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "o**", name = "⊗", condition = in_math, priority = 100 },
+		"\\otimes$0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "o* ", name = "⊗ ", condition = in_math, priority = 100 },
+		"\\otimes $0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "o++", name = "⊕", condition = in_math, priority = 100 },
+		"\\oplus$0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "o+ ", name = "⊕ ", condition = in_math, priority = 100 },
+		"\\oplus $0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "|-", name = "⊢", condition = in_math, priority = 10 },
@@ -92,16 +112,16 @@ ls.add_snippets("tex", {
 		"+ \\cdots + $0"
 	),
 	ls.parser.parse_snippet(
-		{ trig = "^^", name = "superscript", condition = in_math_no_backslash, wordTrig = false, priority = 10 },
+		{ trig = "^^", name = "superscript", wordTrig = false, priority = 10 },
 		"^{${1:-1}}$0"
 	),
 	ls.parser.parse_snippet(
-		{ trig = "__", name = "subscript", condition = in_math_no_backslash, wordTrig = false, priority = 9 },
+		{ trig = "__", name = "subscript", wordTrig = false, priority = 9 },
 		"_{${1}}$0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "000", name = "empty set", condition = in_math, priority = 11 },
-		"\\emptyset$0"
+		"\\varnothing$0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "opn", name = "operator name command", condition = in_math, priority = 10 },

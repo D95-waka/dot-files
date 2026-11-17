@@ -59,7 +59,6 @@ exec_always '~/.config/scripts/info_daemon/info_daemon.sh'
 
 exec ' \
 	$TERMINAL & \
-	$TERMINAL -e ranger & \
 	pidof -q firefox || firefox &'
 
 bar 1 {
