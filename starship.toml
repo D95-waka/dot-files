@@ -33,23 +33,24 @@ truncate_to_repo = false
 read_only = "  "
 
 [git_branch]
-format = "[$symbol$branch]($style) "
+format = "[$symbol$branch ]($style)"
 symbol = ""
 style = "green"
 
 [git_status]
-format = "([$all_status$ahead_behind]($style) )"
+format = "([$all_status$ahead_behind ]($style))"
 modified = "!${count}"
 staged = "+${count}"
 ahead = "⇡${count}"
 behind = "⇣${count}"
 untracked = "?${count}"
+deleted = "D${count}"
 style = "yellow"
 
 [character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
-vimcmd_symbol = "[❮](bold cyan)"
+success_symbol = "[\\$](bold green)"
+error_symbol = "[\\$](bold red)"
+vimcmd_symbol = "[N](bold cyan)"
 
 [time]
 disabled = false
