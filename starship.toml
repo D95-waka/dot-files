@@ -1,0 +1,66 @@
+add_newline = false
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$lua\
+$python\
+$character"""
+right_format = """
+$jobs\
+$cmd_duration\
+$time
+"""
+
+[username]
+show_always = false
+format = "[$user]($style) "
+style_user = "bold green"
+style_root = "bold red"
+
+[hostname]
+ssh_only = true
+format = "on [$hostname](bold yellow) "
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style) "
+style = "Bold Cyan"
+truncation_length = 3
+truncate_to_repo = false
+read_only = "  "
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = ""
+style = "green"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+modified = "!${count}"
+staged = "+${count}"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+untracked = "?${count}"
+style = "yellow"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold cyan)"
+
+[time]
+disabled = false
+time_format = "%T"
+format = "[$time](bright-black)"
+
+[cmd_duration]
+format = "[$duration ](bright-black)"
+
+[lua]
+symbol = " "
+
+[python]
+symbol = " "

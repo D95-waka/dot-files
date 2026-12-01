@@ -28,6 +28,6 @@ ranger/plugins/**
 !kitty/**
 !waybar/**
 !darkman/**
+!starship.toml
 nvim/nvim-pack-lock.json
 nvim/spell/*
-emacs

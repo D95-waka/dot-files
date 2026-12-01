@@ -333,6 +333,14 @@ ls.add_snippets("tex", {
 	type = "autosnippets",
 })
 
+-- Manual snippets, i.e. snippets that can be chosen from menu
+ls.add_snippets("tex", {
+	ls.parser.parse_snippet(
+		{ trig = "xrightarrow", name = "Arrow annotated with text", condition = in_math, priority = 10 },
+		"\\xrightarrow{${1:${TM_SELECTED_TEXT}}} $0"
+	)
+})
+
 local function environment_s(env_name)
 	return ls.parser.parse_snippet(
 		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
@@ -354,6 +362,8 @@ ls.add_snippets("tex", {
 	environment_s('corollary'),
 	environment_s('proof'),
 	environment_s('solution'),
+	environment_s('exercise'),
+	environment_s('notation'),
 	environment_s('lemma'),
 	environment_s('enumerate'),
 	named_environment_s('theorem'),
