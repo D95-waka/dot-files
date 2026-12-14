@@ -59,3 +59,8 @@ vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
 vim.g.vimtex_syntax_enabled = 0
 vim.g.vimtex_syntax_conceal_disable = 1
 vim.g.vimtex_doc_enabled = 0
+
+-- Disable optional features
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0

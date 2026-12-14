@@ -38,13 +38,13 @@ symbol = ""
 style = "green"
 
 [git_status]
-format = "([$all_status$ahead_behind ]($style))"
-modified = "!${count}"
-staged = "+${count}"
-ahead = "⇡${count}"
-behind = "⇣${count}"
-untracked = "?${count}"
-deleted = "D${count}"
+format = "([$all_status$ahead_behind]($style))"
+modified = "!${count} "
+staged = "+${count} "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+untracked = "?${count} "
+deleted = "D${count} "
 style = "yellow"
 
 [character]
