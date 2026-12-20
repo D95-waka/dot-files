@@ -6,6 +6,59 @@ local in_text = ts_utils.in_text
 local pipe, no_backslash = utils.pipe, utils.no_backslash
 local in_math_no_backslash = pipe({ in_math, no_backslash })
 
+-- Snippet creation methods
+local function wrap_matching_pair(_, _)
+	local win = vim.api.nvim_get_current_win()
+	local buf = vim.api.nvim_get_current_buf()
+	local orig_row, orig_col = unpack(vim.api.nvim_win_get_cursor(win))
+	vim.api.nvim_win_set_cursor(win, { orig_row, orig_col })
+	vim.cmd("normal %")
+	local match_row, match_col = unpack(vim.api.nvim_win_get_cursor(win))
+	if match_row ~= orig_row or match_col ~= orig_col then
+		vim.api.nvim_buf_set_text(buf, match_row - 1, match_col, match_row - 1, match_col, { "{" })
+	end
+end
+
+local function wrap_parenthesis_s(paren, postfix)
+	return ls.snippet(
+		{ trig = paren .. postfix, wordTrig = false },
+		{
+			ls.text_node(paren .. "}" .. postfix),
+			ls.function_node(wrap_matching_pair, {}),
+			ls.insert_node(0)
+		}
+	)
+end
+
+local function environment_s(env_name)
+	return ls.parser.parse_snippet(
+		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
+		"\\begin{" .. env_name .. "}\n\t${1:${TM_SELECTED_TEXT}}\n\\end{" .. env_name .. "}$0"
+	)
+end
+
+local function named_environment_s(env_name)
+	return ls.parser.parse_snippet(
+		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
+		"\\begin{" .. env_name .. "}[$2]\n\t${1:${TM_SELECTED_TEXT}}\n\\end{" .. env_name .. "}$0"
+	)
+end
+
+local function greek_letter_s(key, name)
+	local upper_name = (name:gsub("^%l", string.upper))
+	return {
+		ls.parser.parse_snippet(
+			{ trig = "." .. key, name = name, condition = in_math, priority = 10 },
+			"\\" .. name
+		),
+		ls.parser.parse_snippet(
+			{ trig = "." .. string.upper(key), name = upper_name, condition = in_math, priority = 10 },
+			"\\" .. upper_name
+		)
+	}
+end
+
+-- Auto-snippets, snippets that cannot be chosen from a menu, instead being executed instantly.
 ls.add_snippets("tex", {
 	ls.parser.parse_snippet(
 		{ trig = "mk", name = "Math inline mode", condition = in_text, priority = 10 },
@@ -21,7 +74,11 @@ ls.add_snippets("tex", {
 	),
 	ls.parser.parse_snippet(
 		{ trig = "bold", name = "bold text", condition = in_text, priority = 10 },
-		"\\textbf{${1:${TM_SELECTED_TEXT}}$0"
+		"\\textbf{${1:${TM_SELECTED_TEXT}}}$0"
+	),
+	ls.parser.parse_snippet(
+		{ trig = "italic", name = "italic text", condition = in_text, priority = 10 },
+		"\\textit{${1:${TM_SELECTED_TEXT}}}$0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "pow", name = "expression powered by", condition = in_math, priority = 10 },
@@ -199,162 +256,44 @@ ls.add_snippets("tex", {
 		{ trig = "unl", name = "underline under text", condition = in_math_no_backslash, priority = 10 },
 		"\\underline{${1:${TM_SELECTED_TEXT}}}$0"
 	),
-
-	-- Greek letters
-	ls.parser.parse_snippet(
-		{ trig = ".a", name = "alpha", condition = in_math, priority = 10 },
-		"\\alpha"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".b", name = "beta", condition = in_math, priority = 10 },
-		"\\beta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".g", name = "gamma", condition = in_math, priority = 10 },
-		"\\gamma"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".G", name = "Gamma", condition = in_math, priority = 10 },
-		"\\Gamma"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".d", name = "delta", condition = in_math, priority = 10 },
-		"\\delta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".D", name = "Delta", condition = in_math, priority = 10 },
-		"\\Delta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".e", name = "epsilon", condition = in_math, priority = 10 },
-		"\\epsilon"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".z", name = "zeta", condition = in_math, priority = 10 },
-		"\\zeta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".h", name = "eta", condition = in_math, priority = 10 },
-		"\\eta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".y", name = "theta", condition = in_math, priority = 10 },
-		"\\theta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".Y", name = "Theta", condition = in_math, priority = 10 },
-		"\\Theta"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".i", name = "iota", condition = in_math, priority = 10 },
-		"\\iota"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".k", name = "kappa", condition = in_math, priority = 10 },
-		"\\kappa"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".l", name = "lambda", condition = in_math, priority = 10 },
-		"\\lambda"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".L", name = "Lambda", condition = in_math, priority = 10 },
-		"\\Lambda"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".m", name = "mu", condition = in_math, priority = 10 },
-		"\\mu"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".n", name = "nu", condition = in_math, priority = 10 },
-		"\\nu"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".x", name = "xi", condition = in_math, priority = 10 },
-		"\\xi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".X", name = "Xi", condition = in_math, priority = 10 },
-		"\\Xi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".p", name = "pi", condition = in_math, priority = 10 },
-		"\\pi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".P", name = "Pi", condition = in_math, priority = 10 },
-		"\\Pi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".r", name = "rho", condition = in_math, priority = 10 },
-		"\\rho"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".s", name = "sigma", condition = in_math, priority = 10 },
-		"\\sigma"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".S", name = "Sigma", condition = in_math, priority = 10 },
-		"\\Sigma"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".t", name = "tau", condition = in_math, priority = 10 },
-		"\\tau"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".f", name = "phi", condition = in_math, priority = 10 },
-		"\\phi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".F", name = "Phi", condition = in_math, priority = 10 },
-		"\\Phi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".c", name = "chi", condition = in_math, priority = 10 },
-		"\\chi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".v", name = "psi", condition = in_math, priority = 10 },
-		"\\psi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".V", name = "Psi", condition = in_math, priority = 10 },
-		"\\Psi"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".o", name = "omega", condition = in_math, priority = 10 },
-		"\\omega"
-	),
-	ls.parser.parse_snippet(
-		{ trig = ".O", name = "Omega", condition = in_math, priority = 10 },
-		"\\Omega"
-	),
+	wrap_parenthesis_s(')', '^'),
+	wrap_parenthesis_s(')', '_'),
+	wrap_parenthesis_s('\\}', '^'),
+	wrap_parenthesis_s('\\}', '_'),
+	wrap_parenthesis_s(']', '^'),
+	wrap_parenthesis_s(']', '_'),
+	wrap_parenthesis_s('\\rangle', '^'),
+	unpack(vim.iter({
+		-- Greek letters
+		greek_letter_s('a', 'alpha'),
+		greek_letter_s('b', 'beta'),
+		greek_letter_s('g', 'gamma'),
+		greek_letter_s('d', 'delta'),
+		greek_letter_s('e', 'epsilon'),
+		greek_letter_s('z', 'zeta'),
+		greek_letter_s('h', 'eta'),
+		greek_letter_s('y', 'theta'),
+		greek_letter_s('i', 'iota'),
+		greek_letter_s('k', 'kappa'),
+		greek_letter_s('l', 'lambda'),
+		greek_letter_s('m', 'mu'),
+		greek_letter_s('n', 'nu'),
+		greek_letter_s('x', 'xi'),
+		greek_letter_s('p', 'pi'),
+		greek_letter_s('r', 'rho'),
+		greek_letter_s('s', 'sigma'),
+		greek_letter_s('t', 'tau'),
+		greek_letter_s('f', 'phi'),
+		greek_letter_s('c', 'chi'),
+		greek_letter_s('o', 'omega'),
+		greek_letter_s('v', 'psi')
+---@diagnostic disable-next-line: undefined-field
+	}):flatten():totable())
 }, {
 	type = "autosnippets",
 })
 
 -- Manual snippets, i.e. snippets that can be chosen from menu
-ls.add_snippets("tex", {
-	ls.parser.parse_snippet(
-		{ trig = "xrightarrow", name = "Arrow annotated with text", condition = in_math, priority = 10 },
-		"\\xrightarrow{${1:${TM_SELECTED_TEXT}}} $0"
-	)
-})
-
-local function environment_s(env_name)
-	return ls.parser.parse_snippet(
-		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
-		"\\begin{" .. env_name .. "}\n\t${1:${TM_SELECTED_TEXT}}\n\\end{" .. env_name .. "}$0"
-	)
-end
-
-local function named_environment_s(env_name)
-	return ls.parser.parse_snippet(
-		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
-		"\\begin{" .. env_name .. "}[$2]\n\t${1:${TM_SELECTED_TEXT}}\n\\end{" .. env_name .. "}$0"
-	)
-end
-
 ls.add_snippets("tex", {
 	environment_s('example'),
 	environment_s('remark'),
@@ -368,6 +307,10 @@ ls.add_snippets("tex", {
 	environment_s('enumerate'),
 	named_environment_s('theorem'),
 	named_environment_s('definition'),
+	ls.parser.parse_snippet(
+		{ trig = "xrightarrow", name = "Arrow annotated with text", condition = in_math, priority = 10 },
+		"\\xrightarrow{${1:${TM_SELECTED_TEXT}}} $0"
+	)
 }, {
 	type = "snippets",
 })
