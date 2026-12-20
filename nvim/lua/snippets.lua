@@ -30,6 +30,28 @@ local function wrap_parenthesis_s(paren, postfix)
 	)
 end
 
+local function wrap_command_s(abb, name)
+	return {
+		ls.parser.parse_snippet(
+			{ trig = abb, name = name .. " text", condition = in_math_no_backslash, priority = 10 },
+			"\\" .. name .. "{${1:${TM_SELECTED_TEXT}}}$0"
+		),
+		ls.snippet(
+			{
+				trig = "(%a+)" .. abb,
+				name = name .. " text",
+				wordTrig = false,
+				condition = in_math_no_backslash,
+				regTrig = true,
+				priority = 101
+			},
+			ls.function_node(function(_, snip)
+				return string.format("\\" .. name .. "{%s}", snip.captures[1])
+			end, {})
+		)
+	}
+end
+
 local function environment_s(env_name)
 	return ls.parser.parse_snippet(
 		{ trig = env_name, name = env_name .. " environment", condition = in_text, priority = 10 },
@@ -61,10 +83,6 @@ end
 -- Auto-snippets, snippets that cannot be chosen from a menu, instead being executed instantly.
 ls.add_snippets("tex", {
 	ls.parser.parse_snippet(
-		{ trig = "mk", name = "Math inline mode", condition = in_text, priority = 10 },
-		"$${1:${TM_SELECTED_TEXT}}$$0"
-	),
-	ls.parser.parse_snippet(
 		{ trig = "$", name = "Math inline mode", condition = in_text, priority = 10 },
 		"$${1:${TM_SELECTED_TEXT}}$$0"
 	),
@@ -91,10 +109,6 @@ ls.add_snippets("tex", {
 	ls.parser.parse_snippet(
 		{ trig = "int", name = "integral", condition = in_math_no_backslash, priority = 11 },
 		"\\int_{${1:-\\infty}}^{${2:\\infty}} ${0:${TM_SELECTED_TEXT}}"
-	),
-	ls.parser.parse_snippet(
-		{ trig = "set", name = "bounded set notation", condition = in_math_no_backslash, priority = 10 },
-		"{\\{ ${1:${TM_SELECTED_TEXT}} \\\\}}$0"
 	),
 	ls.parser.parse_snippet(
 		{ trig = "seq", name = "sequence notation", condition = in_math_no_backslash, priority = 10 },
@@ -173,7 +187,7 @@ ls.add_snippets("tex", {
 		"^{${1:-1}}$0"
 	),
 	ls.parser.parse_snippet(
-		{ trig = "__", name = "subscript", wordTrig = false, priority = 9 },
+		{ trig = "__", name = "subscript", wordTrig = false, priority = 10 },
 		"_{${1}}$0"
 	),
 	ls.parser.parse_snippet(
@@ -181,80 +195,8 @@ ls.add_snippets("tex", {
 		"\\varnothing$0"
 	),
 	ls.parser.parse_snippet(
-		{ trig = "opn", name = "operator name command", condition = in_math, priority = 10 },
-		"\\operatorname{${1:${TM_SELECTED_TEXT}}}$0"
-	),
-	ls.snippet(
-		{
-			trig = "(%a+)opn",
-			name = "operatoname notation for text",
-			wordTrig = false,
-			condition = in_math_no_backslash,
-			regTrig = true,
-			priority = 101
-		},
-		ls.function_node(function(_, snip)
-			return string.format("\\operatorname{%s}", snip.captures[1])
-		end, {})
-	),
-	ls.parser.parse_snippet(
 		{ trig = "sq", name = "square root", condition = in_math_no_backslash, priority = 11 },
 		"\\sqrt{${1:${TM_SELECTED_TEXT}}}$0"
-	),
-	ls.parser.parse_snippet(
-		{ trig = "tild", name = "tilde over text", condition = in_math_no_backslash, priority = 10 },
-		"\\tilde{${1:${TM_SELECTED_TEXT}}}$0"
-	),
-	ls.snippet(
-		{
-			trig = "(%a+)tild",
-			name = "tilde notation over text",
-			wordTrig = false,
-			condition = in_math_no_backslash,
-			regTrig = true,
-			priority = 101
-		},
-		ls.function_node(function(_, snip)
-			return string.format("\\tilde{%s}", snip.captures[1])
-		end, {})
-	),
-	ls.parser.parse_snippet(
-		{ trig = "bar", name = "bar notation over text", condition = in_math_no_backslash, priority = 11 },
-		"\\bar{${1:${TM_SELECTED_TEXT}}}$0"
-	),
-	ls.snippet(
-		{
-			trig = "(%a+)bar",
-			name = "bar notation over text",
-			wordTrig = false,
-			condition = in_math_no_backslash,
-			regTrig = true,
-			priority = 101
-		},
-		ls.function_node(function(_, snip)
-			return string.format("\\bar{%s}", snip.captures[1])
-		end, {})
-	),
-	ls.parser.parse_snippet(
-		{ trig = "ovl", name = "overline over text", condition = in_math_no_backslash, priority = 10 },
-		"\\overline{${1:${TM_SELECTED_TEXT}}}$0"
-	),
-	ls.snippet(
-		{
-			trig = "(%a+)ovl",
-			name = "overline notation over text",
-			wordTrig = false,
-			condition = in_math_no_backslash,
-			regTrig = true,
-			priority = 101
-		},
-		ls.function_node(function(_, snip)
-			return string.format("\\overline{%s}", snip.captures[1])
-		end, {})
-	),
-	ls.parser.parse_snippet(
-		{ trig = "unl", name = "underline under text", condition = in_math_no_backslash, priority = 10 },
-		"\\underline{${1:${TM_SELECTED_TEXT}}}$0"
 	),
 	wrap_parenthesis_s(')', '^'),
 	wrap_parenthesis_s(')', '_'),
@@ -264,6 +206,11 @@ ls.add_snippets("tex", {
 	wrap_parenthesis_s(']', '_'),
 	wrap_parenthesis_s('\\rangle', '^'),
 	unpack(vim.iter({
+		wrap_command_s('opn', 'operatorname'),
+		wrap_command_s('tild', 'tilde'),
+		wrap_command_s('bar', 'bar'),
+		wrap_command_s('ovl', 'overline'),
+		wrap_command_s('unl', 'underline'),
 		-- Greek letters
 		greek_letter_s('a', 'alpha'),
 		greek_letter_s('b', 'beta'),
